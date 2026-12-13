@@ -208,8 +208,13 @@ export function serializeQuadsToTurtle(quads) {
   if (!quads.length) {
     return "";
   }
+  // Turtle has no named-graph syntax; graph names are retained in the TriG
+  // variant only, so the default graph quads are written here.
+  const defaultGraphQuads = quads.filter(
+    (quad) => !quad.graph || quad.graph.termType === "DefaultGraph",
+  );
   const writer = new Writer({ format: "Turtle" });
-  writer.addQuads(quads);
+  writer.addQuads(defaultGraphQuads);
   let output = "";
   writer.end((error, result) => {
     if (error) {
