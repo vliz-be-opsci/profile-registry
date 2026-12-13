@@ -399,7 +399,9 @@ export function buildProvenanceQuads({
   const graph = PROVENANCE_GRAPH_URI;
   const lines = [];
 
-  if (profileUri && sourceUri) {
+  // Self-referential derivation would violate PROV-O's acyclic constraint,
+  // so source links are only emitted when the source differs from the profile.
+  if (profileUri && sourceUri && sourceUri !== profileUri) {
     lines.push(`<${profileUri}> <http://purl.org/dc/terms/source> <${sourceUri}> <${graph}> .`);
     lines.push(`<${profileUri}> <http://www.w3.org/ns/prov#wasDerivedFrom> <${sourceUri}> <${graph}> .`);
   }
