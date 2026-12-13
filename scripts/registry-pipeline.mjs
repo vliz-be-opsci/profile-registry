@@ -208,8 +208,13 @@ export function serializeQuadsToTurtle(quads) {
   if (!quads.length) {
     return "";
   }
+  // Turtle has no named-graph syntax; graph names are retained in the TriG
+  // variant only, so the default graph quads are written here.
+  const defaultGraphQuads = quads.filter(
+    (quad) => !quad.graph || quad.graph.termType === "DefaultGraph",
+  );
   const writer = new Writer({ format: "Turtle" });
-  writer.addQuads(quads);
+  writer.addQuads(defaultGraphQuads);
   let output = "";
   writer.end((error, result) => {
     if (error) {
@@ -399,7 +404,9 @@ export function buildProvenanceQuads({
   const graph = PROVENANCE_GRAPH_URI;
   const lines = [];
 
-  if (profileUri && sourceUri) {
+  // Self-referential derivation would violate PROV-O's acyclic constraint,
+  // so source links are only emitted when the source differs from the profile.
+  if (profileUri && sourceUri && sourceUri !== profileUri) {
     lines.push(`<${profileUri}> <http://purl.org/dc/terms/source> <${sourceUri}> <${graph}> .`);
     lines.push(`<${profileUri}> <http://www.w3.org/ns/prov#wasDerivedFrom> <${sourceUri}> <${graph}> .`);
   }
